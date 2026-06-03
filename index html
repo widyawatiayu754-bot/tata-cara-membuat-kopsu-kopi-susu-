@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kopi Susu Kekinian — Resep Interaktif</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0E0B08;
+  --bg2: #16110C;
+  --bg3: #1E1710;
+  --card: #231C13;
+  --border: rgba(255,200,100,0.12);
+  --gold: #C8922A;
+  --gold-light: #E8B84B;
+  --cream: #F5E6C8;
+  --cream-dim: rgba(245,230,200,0.6);
+  --cream-faint: rgba(245,230,200,0.15);
+  --muted: rgba(245,230,200,0.4);
+  --red: #C44B2A;
+  --green: #4A7C5C;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRAIN OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 1rem 2rem;
+  background: linear-gradient(to bottom, rgba(14,11,8,0.95), transparent);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--gold-light);
+  letter-spacing: 0.5px;
+}
+.nav-progress {
+  display: flex; gap: 6px; align-items: center;
+}
+.np-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border);
+  transition: all 0.3s;
+}
+.np-dot.active { background: var(--gold); transform: scale(1.4); }
+.np-dot.done { background: var(--gold-light); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg-circle {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,146,42,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+  50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+}
+.hero-eyebrow {
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1.5rem;
+  opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 700; line-height: 1.05;
+  margin-bottom: 1.5rem;
+  opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+}
+.hero h1 em { font-style: italic; color: var(--gold-light); }
+.hero-sub {
+  font-size: 17px; color: var(--muted); max-width: 480px;
+  margin: 0 auto 2.5rem;
+  opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+}
+.hero-meta {
+  display: flex; gap: 2rem; justify-content: center;
+  margin-bottom: 3rem;
+  opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+}
+.meta-item { text-align: center; }
+.meta-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; font-weight: 700;
+  color: var(--gold-light);
+}
+.meta-lbl { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.hero-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--gold); color: var(--bg);
+  padding: 0.9rem 2.2rem; border-radius: 50px;
+  font-size: 15px; font-weight: 500; text-decoration: none;
+  transition: all 0.25s;
+  opacity: 0; animation: fadeUp 0.8s 1s forwards;
+}
+.hero-btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+.scroll-hint {
+  position: absolute; bottom: 2rem;
+  font-size: 12px; color: var(--muted); letter-spacing: 2px;
+  animation: bounce 2s infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* KALKULATOR TAKARAN */
+.section { position: relative; z-index: 1; }
+.calc-section {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 5rem 2rem;
+}
+.section-inner { max-width: 880px; margin: 0 auto; }
+.sec-label {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 0.8rem;
+}
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700; margin-bottom: 0.6rem;
+}
+.sec-sub { color: var(--muted); font-size: 15px; margin-bottom: 2.5rem; }
+
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.calc-controls { display: flex; flex-direction: column; gap: 1.4rem; }
+
+.ctrl-group label {
+  font-size: 13px; color: var(--muted); display: block; margin-bottom: 8px;
+}
+.cup-selector {
+  display: flex; gap: 8px;
+}
+.cup-btn {
+  width: 52px; height: 52px; border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card); color: var(--cream);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.cup-btn:hover { border-color: var(--gold); color: var(--gold); }
+.cup-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+
+.strength-btns { display: flex; gap: 8px; }
+.str-btn {
+  flex: 1; padding: 10px; border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card); color: var(--muted);
+  font-size: 13px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.str-btn:hover { border-color: var(--gold); color: var(--cream); }
+.str-btn.active { border-color: var(--gold); background: rgba(200,146,42,0.15); color: var(--gold-light); }
+
+.sweet-row { display: flex; align-items: center; gap: 12px; }
+.sweet-row input[type=range] {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, var(--gold) var(--sw,50%), var(--border) var(--sw,50%));
+  outline: none; cursor: pointer;
+}
+.sweet-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--bg);
+}
+.sweet-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; color: var(--gold-light); min-width: 24px; text-align: right;
+}
+
+.ice-toggle { display: flex; gap: 8px; }
+.ice-btn {
+  flex: 1; padding: 10px; border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--card); color: var(--muted);
+  font-size: 14px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.ice-btn.active { border-color: #5BAACC; background: rgba(91,170,204,0.12); color: #5BAACC; }
+.ice-btn.active.hot { border-color: var(--red); background: rgba(196,75,42,0.12); color: #E07050; }
+
+/* RESULT CARD */
+.result-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 1.8rem;
+}
+.result-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-style: italic;
+  color: var(--gold-light); margin-bottom: 1.4rem;
+  padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+}
+.ingredient-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.ingredient-row:last-child { border-bottom: none; }
+.ing-left { display: flex; align-items: center; gap: 10px; }
+.ing-icon { font-size: 20px; }
+.ing-name { font-size: 14px; color: var(--cream-dim); }
+.ing-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; color: var(--gold-light);
+  font-weight: 700;
+}
+.ing-bar-wrap { margin-top: 1.2rem; }
+.ing-bar {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+}
+.ing-bar-label { font-size: 11px; color: var(--muted); width: 70px; }
+.ing-bar-track {
+  flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.ing-bar-fill {
+  height: 100%; border-radius: 3px; transition: width 0.5s ease;
+}
+.fill-coffee { background: var(--gold); }
+.fill-milk { background: #D4C4A8; }
+.fill-sugar { background: #E8D080; }
+.fill-ice { background: #7EC8E0; }
+.cal-badge {
+  margin-top: 1.2rem; padding: 0.7rem 1rem;
+  background: rgba(200,146,42,0.08);
+  border: 1px solid rgba(200,146,42,0.2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cal-badge span { font-size: 13px; color: var(--muted); }
+.cal-badge strong {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; color: var(--gold-light);
+}
+
+/* STEPS SECTION */
+.steps-section { padding: 5rem 2rem; }
+.steps-nav {
+  display: flex; gap: 8px; margin-bottom: 3rem; flex-wrap: wrap;
+}
+.step-tab {
+  padding: 8px 18px; border-radius: 30px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  font-size: 13px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+}
+.step-tab:hover { border-color: var(--gold); color: var(--cream); }
+.step-tab.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 500; }
+.step-num-badge {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,0.25); font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.step-content { display: none; }
+.step-content.active { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+
+.step-visual {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 2.5rem;
+  text-align: center; position: relative; overflow: hidden;
+}
+.step-visual::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 120%, rgba(200,146,42,0.06) 0%, transparent 60%);
+}
+.step-big-icon { font-size: 5rem; display: block; margin-bottom: 1rem; }
+.step-visual-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; font-style: italic;
+  color: var(--gold-light); margin-bottom: 0.5rem;
+}
+.step-visual-sub { font-size: 13px; color: var(--muted); }
+
+/* Animasi tiap langkah */
+.anim-brew { animation: brewAnim 2s ease-in-out infinite; }
+@keyframes brewAnim { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05) rotate(-3deg)} }
+.anim-pour { animation: pourAnim 1.5s ease-in-out infinite alternate; }
+@keyframes pourAnim { from{transform:rotate(-10deg)} to{transform:rotate(10deg)} }
+.anim-stir { animation: stirAnim 1s linear infinite; }
+@keyframes stirAnim { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+.anim-ice { animation: iceAnim 2s ease-in-out infinite; }
+@keyframes iceAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.step-info { padding-top: 0.5rem; }
+.step-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(200,146,42,0.12); border: 1px solid rgba(200,146,42,0.25);
+  color: var(--gold); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 20px; margin-bottom: 1.2rem;
+}
+.step-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; font-weight: 700; line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.step-info p { color: var(--cream-dim); font-size: 15px; line-height: 1.8; margin-bottom: 1.2rem; }
+.tips-box {
+  background: var(--bg3); border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0; padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.tips-box h4 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+.tips-box ul { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.tips-box li { font-size: 14px; color: var(--cream-dim); display: flex; align-items: flex-start; gap: 8px; }
+.tips-box li::before { content: '→'; color: var(--gold); flex-shrink: 0; }
+
+.step-btns { display: flex; gap: 10px; }
+.step-btn {
+  padding: 0.65rem 1.4rem; border-radius: 30px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--cream); font-size: 14px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.step-btn:hover { border-color: var(--gold); color: var(--gold); }
+.step-btn.primary { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 500; }
+.step-btn.primary:hover { background: var(--gold-light); }
+
+/* VARIASI SECTION */
+.varian-section {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 5rem 2rem;
+}
+.varian-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.varian-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 1.6rem;
+  cursor: pointer; transition: all 0.25s;
+  position: relative; overflow: hidden;
+}
+.varian-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+  background: var(--accent-color, var(--gold));
+  transform: scaleX(0); transition: transform 0.25s;
+}
+.varian-card:hover { transform: translateY(-4px); border-color: rgba(255,200,100,0.25); }
+.varian-card:hover::after { transform: scaleX(1); }
+.varian-emoji { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+.varian-card h3 { font-size: 16px; font-weight: 500; margin-bottom: 0.4rem; }
+.varian-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.varian-tag {
+  display: inline-block; margin-top: 0.8rem;
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* TIMER SECTION */
+.timer-section { padding: 5rem 2rem; }
+.brew-timer {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 24px; padding: 2.5rem; text-align: center;
+  max-width: 420px; margin: 0 auto;
+}
+.timer-ring {
+  width: 180px; height: 180px; margin: 0 auto 1.5rem;
+  position: relative;
+}
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring .bg-circle { fill: none; stroke: var(--border); stroke-width: 8; }
+.timer-ring .prog-circle {
+  fill: none; stroke: var(--gold); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 502;
+  stroke-dashoffset: 502;
+  transition: stroke-dashoffset 1s linear;
+}
+.timer-num {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.timer-big {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem; font-weight: 700; color: var(--gold-light);
+  line-height: 1;
+}
+.timer-label { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+.timer-select {
+  display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.tsel-btn {
+  padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-size: 13px; cursor: pointer;
+  transition: all 0.2s; font-family: 'Outfit', sans-serif;
+}
+.tsel-btn:hover { border-color: var(--gold); color: var(--cream); }
+.tsel-btn.active { background: rgba(200,146,42,0.15); border-color: var(--gold); color: var(--gold); }
+.timer-controls { display: flex; gap: 12px; justify-content: center; }
+.t-btn {
+  padding: 0.7rem 1.8rem; border-radius: 30px;
+  font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; border: 1px solid var(--border);
+}
+.t-btn.start { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.t-btn.start:hover { background: var(--gold-light); }
+.t-btn.reset { background: transparent; color: var(--cream); }
+.t-btn.reset:hover { border-color: var(--gold); }
+.timer-tip { font-size: 13px; color: var(--muted); margin-top: 1rem; min-height: 18px; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 3rem 2rem; text-align: center;
+  position: relative; z-index: 1;
+}
+footer .footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; font-style: italic;
+  color: var(--gold-light); margin-bottom: 0.8rem;
+}
+footer p { font-size: 13px; color: var(--muted); }
+
+/* DIVIDER */
+.ornament { text-align: center; color: var(--gold); font-size: 18px; opacity: 0.4; margin: 0.5rem 0; letter-spacing: 8px; }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 640px) {
+  .calc-grid { grid-template-columns: 1fr; }
+  .step-content.active { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 3rem; }
+  .hero-meta { gap: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">☕ Kopi Susu</div>
+  <div class="nav-progress">
+    <div class="np-dot active" id="dot0"></div>
+    <div class="np-dot" id="dot1"></div>
+    <div class="np-dot" id="dot2"></div>
+    <div class="np-dot" id="dot3"></div>
+    <div class="np-dot" id="dot4"></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero section" id="s0">
+  <div class="hero-bg-circle"></div>
+  <p class="hero-eyebrow">Panduan Lengkap & Interaktif</p>
+  <h1>Kopi Susu<br><em>Kekinian</em></h1>
+  <p class="hero-sub">Dari biji kopi sampai gelas. Lengkap dengan kalkulator takaran, panduan step-by-step, dan timer otomatis.</p>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-val">5</div><div class="meta-lbl">Langkah</div></div>
+    <div class="meta-item"><div class="meta-val">10'</div><div class="meta-lbl">Waktu</div></div>
+    <div class="meta-item"><div class="meta-val">4</div><div class="meta-lbl">Variasi</div></div>
+  </div>
+  <a href="#kalkulator" class="hero-btn">Mulai Bikin ↓</a>
+  <div class="scroll-hint">SCROLL ↓</div>
+</section>
+
+<!-- KALKULATOR -->
+<section class="calc-section section reveal" id="kalkulator">
+  <div class="section-inner">
+    <p class="sec-label">Langkah 01</p>
+    <h2 class="sec-title">Sesuaikan Takaranmu</h2>
+    <p class="sec-sub">Atur sesuai selera — kalkulator otomatis menyesuaikan semua bahan.</p>
+    <div class="calc-grid">
+      <div class="calc-controls">
+        <div class="ctrl-group">
+          <label>Berapa gelas?</label>
+          <div class="cup-selector">
+            <button class="cup-btn active" onclick="setCups(1,this)">1</button>
+            <button class="cup-btn" onclick="setCups(2,this)">2</button>
+            <button class="cup-btn" onclick="setCups(3,this)">3</button>
+            <button class="cup-btn" onclick="setCups(4,this)">4</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label>Kekuatan kopi</label>
+          <div class="strength-btns">
+            <button class="str-btn" onclick="setStr(0.7,this)">☕ Ringan</button>
+            <button class="str-btn active" onclick="setStr(1,this)">☕☕ Sedang</button>
+            <button class="str-btn" onclick="setStr(1.4,this)">☕☕☕ Kuat</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label>Tingkat manis: <span id="sweetLabel">Sedang</span></label>
+          <div class="sweet-row">
+            <input type="range" min="0" max="4" value="2" id="sweetRange" oninput="setSweet(this.value)">
+            <span class="sweet-val" id="sweetVal">2</span>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label>Sajian</label>
+          <div class="ice-toggle">
+            <button class="ice-btn active hot" id="hotBtn" onclick="setIce(false)">🔥 Hot</button>
+            <button class="ice-btn" id="iceBtn" onclick
